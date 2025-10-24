@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>I ACCEPT — The Endless Agreement</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0c; --panel:#222324; --text:#ececec; --muted:#b8b8b8;
+    --accent:#D9FF7A; --ink:#101010; --outline:#38393b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text); background:var(--bg); display:grid; place-items:center; overflow:hidden;
+  }
+
+  /* subtle dynamic background */
+  .stage{position:fixed; inset:0; pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 20% 85%, rgba(255,255,255,.06), transparent 60%),
+      radial-gradient(900px 520px at 80% 20%, rgba(255,255,255,.04), transparent 60%),
+      var(--bg);
+    transition:filter .6s ease}
+  .noise::before{content:""; position:absolute; inset:-20%;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.025)0 2px,transparent 2px 4px),
+               repeating-linear-gradient(90deg,rgba(255,255,255,.02)0 3px,transparent 3px 6px);
+    mix-blend-mode:screen; opacity:.0; animation:jiggle 12s linear infinite}
+  @keyframes jiggle{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,0)}75%{transform:translate(0,-1px)}}
+  body[data-phase="2"] .stage{filter:contrast(1.05) brightness(.98) saturate(.95)}
+  body[data-phase="3"] .stage{filter:contrast(1.15) brightness(.95) saturate(.9)}
+  body[data-phase="3"] .noise::before{opacity:.18}
+
+  .wrap{width:min(860px,92vw); padding:28px; position:relative; z-index:2; text-align:center;}
+  .top{display:flex; gap:14px; align-items:baseline; justify-content:center; margin-bottom:20px}
+  .brand{color:var(--accent); font-weight:700; letter-spacing:.6px; font-size:clamp(18px,2.8vw,22px)}
+  .count{color:var(--muted); font-size:clamp(12px,2.2vw,14px)}
+
+  .card{
+    background:var(--panel); border:1px solid var(--outline); border-radius:18px;
+    padding:40px clamp(22px,3.6vw,40px); box-shadow:0 16px 40px rgba(0,0,0,.45);
+    min-height:320px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:26px;
+    animation:rise .35s ease both
+  }
+  @keyframes rise{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}}
+
+  .statement{font-weight:700; font-size:clamp(22px,3.6vw,32px); line-height:1.28; max-width:600px;}
+  .actions{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+  .btn{appearance:none; border:none; cursor:pointer; padding:14px 24px; border-radius:14px; font-weight:700; font-size:16px; outline-offset:3px; transition:.2s}
+  .btn:focus-visible{outline:3px solid #7bff6b}
+  .accept{background:var(--accent); color:var(--ink); box-shadow:0 8px 24px rgba(217,255,122,.25), inset 0 0 0 1px rgba(0,0,0,.08)}
+  .accept:hover{transform:translateY(-1px)}
+  .no{color:var(--accent); background:transparent; border:1.5px solid var(--accent)}
+  .no:hover{background:rgba(217,255,122,.08)}
+  .no.vanish{opacity:0; transform:scale(.92); pointer-events:none}
+
+  .progress{height:6px; width:100%; background:#161617; border-radius:999px; overflow:hidden; border:1px solid var(--outline)}
+  .bar{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),#bfff57); transition:width .35s cubic-bezier(.2,.8,.2,1)}
+
+  /* end */
+  #end{display:none}
+  body.is-ending #card{display:none}
+  body.is-ending #end{display:flex}
+  .center{text-align:center; padding:34px 10px 26px; display:flex; flex-direction:column; align-items:center; gap:18px}
+  .big{font-size:clamp(40px,10vw,86px); color:var(--accent); font-weight:800; text-shadow:0 10px 40px rgba(217,255,122,.28); animation:throb 1.6s ease-in-out infinite}
+  @keyframes throb{0%,100%{transform:scale(1)} 50%{transform:scale(1.02)}}
+
+  .msgWrap{width:100%; display:flex; flex-direction:column; gap:14px; margin-top:6px; text-align:left;}
+  .msg{
+    background:rgba(0,0,0,.18); border:1px solid var(--outline); border-radius:16px;
+    padding:16px 18px; opacity:0; transform:translateY(8px);
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .msg.show{opacity:1; transform:translateY(0)}
+  .msg h4{margin:0 0 6px 0; color:var(--accent); font-size:clamp(14px,2.4vw,18px)}
+  .msg p{margin:0; color:#e9e9e9; font-size:clamp(13px,2.2vw,16px); line-height:1.45}
+
+  .restart{margin-top:8px; border:1.5px solid var(--outline); background:transparent; color:var(--text)}
+  .restart:hover{border-color:#57595a}
+
+  .fadeBlack{position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity 1.2s ease}
+  .fadeBlack.on{opacity:1}
+</style>
+</head>
+<body data-phase="1">
+<div class="stage noise" aria-hidden="true"></div>
+<div class="fadeBlack" id="fade"></div>
+
+<main class="wrap" role="main">
+  <div class="top">
+    <div class="brand">I ACCEPT</div>
+    <div class="count" id="count">1 / 12</div>
+  </div>
+
+  <!-- Main card -->
+  <section class="card" id="card">
+    <div class="statement" id="statement"></div>
+
+    <div class="actions">
+      <button class="btn accept" id="accept">I ACCEPT</button>
+      <button class="btn no" id="no">NO</button>
+    </div>
+
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </section>
+
+  <!-- End -->
+  <section class="card center" id="end">
+    <div class="big" id="bigAccept">I ACCEPT</div>
+
+    <div class="msgWrap" id="msgWrap"></div>
+
+    <button class="btn restart" id="restart">Restart</button>
+  </section>
+</main>
+
+<script>
+const statements = [
+  "You agree to be watched.",
+  "You agree to compare yourself every morning.",
+  "You agree to be anxious when you scroll.",
+  "You agree that this platform may collect your attention, time, and sense of self.",
+  "You agree to let algorithms decide what you see.",
+  "You agree to feel productive when you are distracted.",
+  "You agree that your emotions can be predicted.",
+  "You agree to let design make your choices feel free.",
+  "You agree that your time is not your own.",
+  "You agree to trade your silence for convenience.",
+  "You agree that resistance is inconvenient.",
+  "You agree to keep agreeing."
+];
+
+const endMessages = [
+  {
+    title: 'We “Accept” More Than We Realize',
+    body: 'With every click, we trade bits of data, focus, and peace of mind.'
+  },
+  {
+    title: 'Noticing the Pattern is a Form of Freedom',
+    body: 'Next time, pause. Look for “Reject all,” change defaults, or leave. Awareness is the first choice you still control.'
+  }
+];
+
+const body = document.body;
+const elStatement = document.getElementById('statement');
+const elCount = document.getElementById('count');
+const elBar = document.getElementById('bar');
+const btnAccept = document.getElementById('accept');
+const btnNo = document.getElementById('no');
+const fade = document.getElementById('fade');
+const msgWrap = document.getElementById('msgWrap');
+const bigAccept = document.getElementById('bigAccept');
+const restartBtn = document.getElementById('restart');
+
+let i = 0;
+
+function render(){
+  elStatement.textContent = statements[i];
+  elCount.textContent = `${i+1} / ${statements.length}`;
+  elBar.style.width = `${(i/statements.length)*100}%`;
+  btnNo.classList.remove('vanish');
+  btnNo.disabled = false; 
+}
+
+
+btnAccept.addEventListener('click', ()=>{
+  if(i < statements.length - 1){ i++; render(); }
+  else { showEnd(); }
+});
+
+btnNo.addEventListener('click', ()=>{
+  btnNo.classList.add('vanish');
+  btnNo.disabled = true;
+});
+
+function showEnd(){
+  body.classList.add('is-ending');
+  elBar.style.width = '100%';
+  msgWrap.innerHTML = '';
+  endMessages.forEach((m, idx) => {
+    const box = document.createElement('div');
+    box.className = 'msg';
+    box.innerHTML = `<h4>${m.title}</h4><p>${m.body}</p>`;
+    msgWrap.appendChild(box);
+    setTimeout(()=> box.classList.add('show'), 700*(idx+1));
+  });
+}
+
+function restart(){
+  i = 0;
+  body.classList.remove('is-ending');
+  render();
+}
+
+restartBtn.addEventListener('click', restart);
+render();
+</script>
+</body>
+</html>
